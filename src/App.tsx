@@ -8,7 +8,30 @@ import CompareView from "./components/CompareView";
 import DashboardView from "./components/DashboardView";
 import AgentDetailModal from "./components/AgentDetailModal";
 import RichResourceView from "./components/RichResourceView";
+import DirectoryChatWidget from "./components/DirectoryChatWidget";
+import Footer from "./components/Footer";
 import { Agent } from "./types";
+import { resolveCanonicalUrl } from "./data/canonicalUrls";
+import { applySEOToDocument, getSEOForPath } from "./utils/seoStructuredData";
+
+/**
+ * Custom Hook: useCanonicalRedirect
+ * Normalizes incoming paths, enforces canonical slugs, and synchronizes history state
+ */
+function useCanonicalRedirect(
+  currentPath: string,
+  setCurrentPath: React.Dispatch<React.SetStateAction<string>>
+) {
+  useEffect(() => {
+    const rawPath = window.location.pathname;
+    const { canonicalPath, needsRedirect } = resolveCanonicalUrl(rawPath);
+
+    if (needsRedirect && rawPath !== canonicalPath) {
+      window.history.replaceState(null, "", canonicalPath);
+      setCurrentPath(canonicalPath);
+    }
+  }, [currentPath, setCurrentPath]);
+}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("discover");
@@ -16,21 +39,36 @@ export default function App() {
   const [comparedAgents, setComparedAgents] = useState<Agent[]>([]);
   const [selectedAgent, setSelectedAgent] = useState<Agent | null>(null);
   
-  // Track current URL path to support 150+ indexed paths cleanly
-  const [currentPath, setCurrentPath] = useState(window.location.pathname);
+  // Track current URL path to support 450+ indexed canonical paths cleanly
+  const initialPath = typeof window !== "undefined" ? window.location.pathname : "/";
+  const [currentPath, setCurrentPath] = useState(initialPath);
 
+  // 1. Client-Side Canonical URL Normalization & Redirects Hook
+  useCanonicalRedirect(currentPath, setCurrentPath);
+
+  // 2. Listen for browser back/forward buttons
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentPath(window.location.pathname);
+      const { canonicalPath, needsRedirect } = resolveCanonicalUrl(window.location.pathname);
+      if (needsRedirect) {
+        window.history.replaceState(null, "", canonicalPath);
+      }
+      setCurrentPath(canonicalPath);
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
+  // 3. Dynamic Title, Meta Description, and JSON-LD Structured Data Update on currentPath Change
+  useEffect(() => {
+    const seoConfig = getSEOForPath(currentPath);
+    applySEOToDocument(seoConfig);
+  }, [currentPath]);
+
   const handleNavigate = (path: string) => {
-    const formattedPath = path.startsWith("/") ? path : `/${path}`;
-    window.history.pushState(null, "", formattedPath);
-    setCurrentPath(formattedPath);
+    const { canonicalPath } = resolveCanonicalUrl(path);
+    window.history.pushState(null, "", canonicalPath);
+    setCurrentPath(canonicalPath);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -62,7 +100,7 @@ export default function App() {
   const isHomePath = currentPath === "/" || currentPath === "/index.html" || currentPath === "";
 
   return (
-    <div className="min-h-screen bg-[#050816] text-white flex flex-col font-sans selection:bg-purple-600/30 selection:text-white">
+    <div id="best-ai-agent-root" className="min-h-screen bg-[#050816] text-white flex flex-col font-sans selection:bg-purple-600/30 selection:text-white">
       {/* Navigation Header */}
       <Header
         activeTab={isHomePath ? activeTab : ""}
@@ -86,10 +124,11 @@ export default function App() {
           setActiveTab("compare");
           window.scrollTo({ top: 0, behavior: "smooth" });
         }}
+        onNavigate={handleNavigate}
       />
 
       {/* Main Content Pages Render */}
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         {isHomePath ? (
           <>
             {activeTab === "discover" && (
@@ -164,13 +203,11 @@ export default function App() {
         />
       )}
 
-      {/* Sovereign footer strip */}
-      <footer className="border-t border-gray-900 bg-gray-950/20 py-8 text-center text-xs text-gray-500 font-mono shrink-0 select-none">
-        <p>© 2026 BestAIAgent.in. All Rights Reserved.</p>
-        <p className="mt-1.5 text-gray-600">
-          Built in India with pride for sovereign global AI orchestration 🇮🇳
-        </p>
-      </footer>
+      {/* Interactive Directory RAG AI Chat Widget */}
+      <DirectoryChatWidget onNavigate={handleNavigate} />
+
+      {/* Sovereign Master Footer with 5 Silos & Machine-Readable Endpoints */}
+      <Footer onNavigate={handleNavigate} />
     </div>
   );
 }

@@ -1,0 +1,70 @@
+# BestAIAgent.in - Comprehensive LLM Context Payload & Directory RAG Dump
+# Generated for AI Crawlers, Perplexity, GPTBot, ClaudeBot, and Generative Search Agents
+
+# 1. PLATFORM IDENTITY & MISSION
+Platform: BestAIAgent.in
+Tagline: India's Sovereign AI Agent Directory & Model Context Protocol (MCP) Registry
+Primary Domain: https://bestaiagent.in
+Compliance Framework: 42-Point Safety Audit, DPDP Act 2023 Guidelines, Zero-Data Retention Standard
+Primary Contact: editorial@bestaiagent.in
+Location: Kochi & Bengaluru, India
+
+---
+
+# 2. TOP AI CODING AGENTS (SWE-BENCH & LATENCY AUDIT)
+## Cursor AI
+- Category: AI-First Code Editor / IDE
+- Core Models: Claude 3.7 Sonnet, GPT-4o
+- Context Window: 200,000 tokens
+- SWE-bench Verified Score: 41.2%
+- Pricing (INR): ₹1,650/mo ($20 USD) with GST invoicing
+- Target Users: Full-stack developers, software engineers, DevOps teams
+- Key Feature: Multi-file contextual codebase indexing, terminal integration, background diff application
+
+## GitHub Copilot Workspace
+- Category: Enterprise Pair Programmer
+- Core Models: OpenAI GPT-4o, Claude 3.5 Sonnet
+- Pricing: ₹825/mo ($10 USD) individual, ₹1,570/mo ($19 USD) business
+- Target Users: Enterprise developer teams, GitHub-native workflows
+- Compliance: ISO 27001, SOC 2 Type II, Enterprise IP Indemnity
+
+## Devin AI (Cognition)
+- Category: Autonomous Software Engineer
+- Benchmark: 13.86% unassisted SWE-bench verified
+- Pricing: $500/mo team tier (~₹41,500 INR)
+- Key Capability: Cloud sandbox execution, automated PR creation, shell terminal debugging
+
+---
+
+# 3. TOP VOICE & CONVERSATIONAL TELEPHONY AGENTS
+## Vapi AI
+- Category: Voice AI Orchestration Engine
+- Latency Benchmark: 480ms - 620ms end-to-end
+- Dialect Support: 30+ Indic languages including Hindi, Tamil, Telugu, Hinglish
+- Pricing: $0.05/min (~₹4.15 INR/min) + LLM token costs
+- Target Users: Telehealth, customer support call centers, restaurant booking bots
+
+## Yellow.ai
+- Category: Enterprise Omnichannel Conversational Platform
+- Native Integrations: WhatsApp Business, Salesforce, Zendesk, Genesys
+- Data Residency: Sovereign Indian Data Centers (Mumbai, Hyderabad)
+- Compliance: DPDP Act (2023) Compliant, RBI Digital Lending Norms
+
+---
+
+# 4. MODEL CONTEXT PROTOCOL (MCP) ESSENTIALS
+## What is MCP?
+The Model Context Protocol (MCP) is an open standard developed by Anthropic that standardizes how AI models discover, connect to, and execute external tools, databases, and APIs without custom hardcoded glue code.
+
+## Key MCP Servers
+1. PostgreSQL MCP Server (`@modelcontextprotocol/server-postgres`): Dynamic schema inspection and read/write SQL queries with parameterized safety.
+2. Local Filesystem MCP (`@modelcontextprotocol/server-filesystem`): Air-gapped document retrieval within whitelisted host directories.
+3. GitHub MCP Server (`@modelcontextprotocol/server-github`): Automated issue tracking, pull request analysis, and repository management.
+4. Sahamati Account Aggregator MCP: Sovereign Indian financial data consent protocol under RBI guidelines.
+
+---
+
+# 5. TRUST & METHODOLOGY (ANTI-PAY-TO-PLAY)
+- Scoring Rubric: 42 empirical metrics spanning benchmark accuracy, security, pricing transparency, and developer experience.
+- Independence Guarantee: Zero pay-to-rank policy. Tool rankings cannot be purchased.
+- Full Index: https://bestaiagent.in/sitemap.xml

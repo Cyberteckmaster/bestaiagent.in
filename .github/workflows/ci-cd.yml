@@ -1,0 +1,53 @@
+name: Production CI/CD Pipeline
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+# Cancels in-progress runs for the same pull request/branch to save Action minutes
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-build:
+    name: Build & Validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: 🛑 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Setup Node.js (v20)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: 📦 Install Dependencies
+        run: npm ci
+
+      - name: 🧹 Linting & Code Formatting
+        run: npm run lint
+
+      - name: 🕵️ TypeScript Strict Type Check
+        run: npx tsc --noEmit
+
+      - name: 📊 SEO Schema & Canonical Routing Validation
+        run: npm run validate:schemas
+
+      - name: ⚡ Restore Build Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ github.workspace }}/node_modules/.vite
+            ${{ github.workspace }}/dist
+          key: ${{ runner.os }}-build-${{ hashFiles('**/package-lock.json') }}-${{ hashFiles('**/*.[jt]s', '**/*.[jt]sx') }}
+          restore-keys: |
+            ${{ runner.os }}-build-${{ hashFiles('**/package-lock.json') }}-
+
+      - name: 🏗️ Execute Production Build
+        run: npm run build

@@ -7,6 +7,10 @@ import {
 } from "lucide-react";
 import { AGENTS, TESTIMONIALS, STARTUPS, MCP_SERVERS } from "../data";
 import { Agent } from "../types";
+import HomepageHero from "./HomepageHero";
+import DirectoryGrid from "./DirectoryGrid";
+import McpTestConsole from "./McpTestConsole";
+import AiRoiCalculator from "./AiRoiCalculator";
 
 interface DiscoverViewProps {
   onAgentClick: (agent: Agent) => void;
@@ -394,246 +398,13 @@ bestaiagent serve --provider=ollama --model=deepseek-coder:6.7b --port=3000`;
   return (
     <div className="bg-[#050816] text-white space-y-16 pb-20">
       
-      {/* 1. Large Immersive Cyberpunk Command Center Hero */}
-      <section className="relative overflow-hidden px-4 pt-16 pb-20 sm:px-6 lg:px-8 border-b border-gray-900/60 bg-gradient-to-b from-[#0a0f2e] via-[#050816] to-[#050816]">
-        {/* glowing floating particle overlays */}
-        <div className="absolute top-1/4 left-1/4 h-[500px] w-[500px] rounded-full bg-purple-600/5 blur-[150px] animate-pulse pointer-events-none"></div>
-        <div className="absolute bottom-1/4 right-1/4 h-[500px] w-[500px] rounded-full bg-cyan-600/5 blur-[150px] animate-pulse pointer-events-none"></div>
-
-        <div className="mx-auto max-w-7xl relative z-10 space-y-12">
-          
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
-            {/* Left Column: Branding, Typography, Core Services Grid */}
-            <div className="lg:col-span-7 space-y-6 text-left">
-              
-              <div className="inline-flex items-center space-x-2 rounded-full border border-purple-500/30 bg-purple-500/5 px-4 py-1.5 text-xs text-purple-400 font-mono tracking-wider">
-                <Sparkles className="h-4 w-4 text-purple-400 animate-pulse" />
-                <span>OUR SERVICES</span>
-              </div>
-
-              <div className="space-y-3">
-                <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-tight">
-                  Powering <br />
-                  <span className="bg-gradient-to-r from-purple-400 via-cyan-400 to-indigo-400 bg-clip-text text-transparent">AI in India</span>
-                </h1>
-                <p className="text-xl sm:text-2xl font-bold text-cyan-400 tracking-wide font-sans">
-                  Solutions. Innovation. Impact.
-                </p>
-                <p className="max-w-2xl text-xs sm:text-sm text-gray-400 leading-relaxed font-sans font-medium">
-                  End-to-end AI services for businesses, startups and developers across Bharat.
-                </p>
-              </div>
-
-              {/* Core Services Icons List */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 pt-4">
-                {[
-                  { name: "AI Agents Dev", desc: "AI Agents", icon: Cpu },
-                  { name: "MCP Servers & Sync", desc: "MCP Servers", icon: Database },
-                  { name: "Custom Solutions", desc: "Custom AI", icon: Terminal },
-                  { name: "Infrastructure & Host", desc: "AI Infra", icon: Network },
-                  { name: "Consulting & Strategy", desc: "AI Consulting", icon: Activity }
-                ].map((serv, idx) => (
-                  <div key={idx} className="flex flex-col items-center justify-center bg-gray-950/75 border border-gray-900/80 rounded-xl p-3 text-center space-y-2 hover:border-purple-500/30 transition-all group">
-                    <div className="p-2 rounded-lg bg-purple-950/20 text-purple-400 group-hover:text-cyan-400 transition-colors">
-                      <serv.icon className="h-5 w-5" />
-                    </div>
-                    <span className="text-[10px] text-gray-400 group-hover:text-white transition-colors font-mono font-bold leading-tight">
-                      {serv.name}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Trusted Partners Line */}
-              <div className="pt-6 border-t border-gray-900/60 space-y-3">
-                <p className="text-[10px] text-gray-500 font-mono font-bold uppercase tracking-widest">
-                  Trusted by Innovators Across India
-                </p>
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-gray-400 font-mono">
-                  <div className="flex items-center space-x-1.5 hover:text-white transition-colors cursor-default">
-                    <span className="font-black text-gray-300">TATA</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-purple-500"></span>
-                  </div>
-                  <div className="flex items-center space-x-1.5 hover:text-white transition-colors cursor-default">
-                    <span className="font-black text-gray-300">Infosys</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-cyan-500"></span>
-                  </div>
-                  <div className="flex items-center space-x-1.5 hover:text-white transition-colors cursor-default">
-                    <span className="font-black text-gray-300">wipro</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                  </div>
-                  <div className="flex items-center space-x-1.5 hover:text-white transition-colors cursor-default">
-                    <span className="font-black text-gray-300">Reliance</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
-                  </div>
-                  <div className="flex items-center space-x-1.5 hover:text-white transition-colors cursor-default">
-                    <span className="font-black text-gray-300">Zoho</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-pink-500"></span>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-
-            {/* Right Column: Immersive Indian AI Map Hub Backdrop & Overlay Badges */}
-            <div className="lg:col-span-5 relative flex items-center justify-center min-h-[350px]">
-              
-              {/* Map Illustration Frame */}
-              <div className="relative w-full max-w-md aspect-video sm:aspect-square bg-gray-950/80 border border-purple-500/20 rounded-2xl overflow-hidden shadow-2xl group">
-                <img 
-                  src="/src/assets/images/india_ai_hero_banner_1783578713288.jpg" 
-                  alt="Sovereign India AI Map" 
-                  className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-all duration-700"
-                  referrerPolicy="no-referrer"
-                />
-                
-                {/* Visual Glassmorphism Overlays */}
-                <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-transparent to-transparent pointer-events-none"></div>
-                
-                {/* Holographic glowing label */}
-                <div className="absolute bottom-4 left-4 right-4 bg-[#030612]/95 border border-purple-500/30 p-3 rounded-xl flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <p className="text-[9px] text-purple-400 font-mono uppercase tracking-widest font-bold">CYBER LAB INTEL</p>
-                    <p className="text-xs font-bold text-white font-mono">SOVEREIGN NETWORK COMPASS</p>
-                  </div>
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                </div>
-              </div>
-
-              {/* Floating Badge 1 (Top Left) */}
-              <div className="absolute -top-4 -left-4 sm:top-6 sm:left-4 bg-[#030612]/95 border border-purple-500/20 px-4 py-2.5 rounded-xl flex items-center space-x-2.5 shadow-xl hover:-translate-y-1 transition-transform cursor-default">
-                <div className="p-1.5 rounded-lg bg-purple-500/10 text-purple-400">
-                  <Globe className="h-4 w-4" />
-                </div>
-                <div className="text-left">
-                  <p className="text-[10px] font-bold text-white font-mono">Built in India</p>
-                  <p className="text-[9px] text-gray-500 font-sans">Building for a smarter Bharat</p>
-                </div>
-              </div>
-
-              {/* Floating Badge 2 (Top Right) */}
-              <div className="absolute -top-4 -right-4 sm:top-6 sm:right-4 bg-[#030612]/95 border border-cyan-500/20 px-4 py-2.5 rounded-xl flex items-center space-x-2.5 shadow-xl hover:-translate-y-1 transition-transform cursor-default">
-                <div className="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-400">
-                  <ShieldCheck className="h-4 w-4" />
-                </div>
-                <div className="text-left">
-                  <p className="text-[10px] font-bold text-white font-mono">Enterprise Ready</p>
-                  <p className="text-[9px] text-gray-500 font-sans">Secure, scalable & future-ready</p>
-                </div>
-              </div>
-
-              {/* Floating Badge 3 (Bottom Left) */}
-              <div className="absolute -bottom-4 -left-4 sm:bottom-12 sm:left-2 bg-[#030612]/95 border border-yellow-500/20 px-4 py-2.5 rounded-xl flex items-center space-x-2.5 shadow-xl hover:-translate-y-1 transition-transform cursor-default">
-                <div className="p-1.5 rounded-lg bg-yellow-500/10 text-yellow-400">
-                  <Sparkles className="h-4 w-4 animate-spin-slow" />
-                </div>
-                <div className="text-left">
-                  <p className="text-[10px] font-bold text-white font-mono">Innovation Driven</p>
-                  <p className="text-[9px] text-gray-500 font-sans">Pioneering the next wave</p>
-                </div>
-              </div>
-
-              {/* Floating Badge 4 (Bottom Right) */}
-              <div className="absolute -bottom-4 -right-4 sm:bottom-12 sm:right-2 bg-[#030612]/95 border border-emerald-500/20 px-4 py-2.5 rounded-xl flex items-center space-x-2.5 shadow-xl hover:-translate-y-1 transition-transform cursor-default">
-                <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
-                  <Network className="h-4 w-4" />
-                </div>
-                <div className="text-left">
-                  <p className="text-[10px] font-bold text-white font-mono">Global Impact</p>
-                  <p className="text-[9px] text-gray-500 font-sans">From India to the world</p>
-                </div>
-              </div>
-
-            </div>
-
-          </div>
-
-          {/* 6 core services detailed Bento Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-6">
-            {[
-              {
-                title: "AI AGENTS DEVELOPMENT",
-                desc: "Custom AI agents that think, learn and act for your business.",
-                color: "border-purple-500/20 text-purple-400 hover:border-purple-500",
-                icon: Cpu
-              },
-              {
-                title: "MCP SERVERS & INTEGRATION",
-                desc: "Discover, deploy & integrate MCP servers seamlessly with your systems.",
-                color: "border-cyan-500/20 text-cyan-400 hover:border-cyan-500",
-                icon: Database
-              },
-              {
-                title: "CUSTOM AI SOLUTIONS",
-                desc: "Tailored AI models and applications for real world impact.",
-                color: "border-blue-500/20 text-blue-400 hover:border-blue-500",
-                icon: Terminal
-              },
-              {
-                title: "AI INFRASTRUCTURE & HOSTING",
-                desc: "High performance hosting, vector DBs & scalable AI infrastructure.",
-                color: "border-emerald-500/20 text-emerald-400 hover:border-emerald-500",
-                icon: Network
-              },
-              {
-                title: "AI CONSULTING & STRATEGY",
-                desc: "AI roadmaps, integration strategy & digital transformation.",
-                color: "border-pink-500/20 text-pink-400 hover:border-pink-500",
-                icon: Activity
-              },
-              {
-                title: "SECURITY & COMPLIANCE",
-                desc: "Enterprise grade security and compliance for AI systems.",
-                color: "border-yellow-500/20 text-yellow-400 hover:border-yellow-500",
-                icon: ShieldCheck
-              }
-            ].map((box, idx) => (
-              <div 
-                key={idx} 
-                className={`bg-[#030612]/90 border ${box.color} p-5 rounded-2xl space-y-3 shadow-md hover:shadow-xl transition-all duration-300 group`}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="p-2 rounded-lg bg-gray-950/80 text-gray-300 group-hover:text-white transition-colors">
-                    <box.icon className="h-5 w-5" />
-                  </div>
-                  <ChevronRight className="h-4 w-4 text-gray-500 group-hover:text-white group-hover:translate-x-1 transition-all" />
-                </div>
-                <div className="space-y-1.5 text-left">
-                  <h4 className="text-[11px] font-mono font-bold tracking-wider text-white uppercase">
-                    {box.title}
-                  </h4>
-                  <p className="text-xs text-gray-400 leading-relaxed font-sans font-medium">
-                    {box.desc}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Core Stats Bar at the bottom */}
-          <div className="pt-10 border-t border-gray-900/60 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 text-center">
-            {[
-              { label: "200+ AI Agents", sub: "Discovered" },
-              { label: "150+ Indian Startups", sub: "Indexed" },
-              { label: "1000+ MCP Servers", sub: "Cataloged" },
-              { label: "50+ Enterprise Clients", sub: "Onboarded" },
-              { label: "10K+ Devs Trust Us", sub: "Verified" },
-              { label: "Powering AI Revolution", sub: "in India" }
-            ].map((stat, idx) => (
-              <div key={idx} className="space-y-0.5 hover:scale-105 transition-transform duration-300 cursor-default">
-                <p className="text-xs sm:text-sm font-black text-white font-mono uppercase tracking-wider">
-                  {stat.label}
-                </p>
-                <p className="text-[10px] text-gray-500 font-sans font-semibold">
-                  {stat.sub}
-                </p>
-              </div>
-            ))}
-          </div>
-
-        </div>
-      </section>
+      {/* 1. High-Conversion AI Operating System Hero Section */}
+      <HomepageHero 
+        searchQuery={searchQuery}
+        onSearchQueryChange={onSearchQueryChange}
+        onNavigate={onNavigate}
+        trendingChips={trendingChips}
+      />
 
       {/* Volume 5 — AI Intent Detection Panel (Conditional Overlay) */}
       {searchQuery.trim().length >= 2 && intent && (
@@ -1904,6 +1675,49 @@ bestaiagent serve --provider=ollama --model=deepseek-coder:6.7b --port=3000`;
             </div>
           </div>
         </div>
+      </section>
+
+      {/* SECTION: Interactive AI Token Costs vs. ROI Calculator */}
+      <section className="space-y-6 pt-4">
+        <AiRoiCalculator />
+      </section>
+
+      {/* SECTION: Interactive Model Context Protocol (MCP) Live Testing Console */}
+      <section className="space-y-6 pt-4">
+        <div className="text-center space-y-2">
+          <span className="px-3 py-1 text-xs font-mono font-semibold uppercase tracking-wider bg-cyan-500/10 text-cyan-400 rounded-full border border-cyan-500/20 inline-flex items-center gap-1.5">
+            <Terminal className="w-3.5 h-3.5" />
+            Developer Tooling & Testing Engine
+          </span>
+          <h3 className="font-bold text-2xl text-white tracking-tight">Model Context Protocol (MCP) Live Sandbox</h3>
+          <p className="text-xs text-gray-400 max-w-xl mx-auto">
+            Test connection handshakes, validate JSON-RPC stdio pipes and SSE socket endpoints before deploying to Claude Desktop, VS Code, or Cursor.
+          </p>
+        </div>
+
+        <div className="max-w-4xl mx-auto">
+          <McpTestConsole
+            serverName="PostgreSQL Enterprise MCP Server"
+            defaultTransport="stdio"
+            defaultEndpoint="npx -y @modelcontextprotocol/server-postgres postgresql://localhost:5432/production"
+          />
+        </div>
+      </section>
+
+      {/* SECTION: 150-URL Master Canonical Index Grid */}
+      <section className="space-y-6 pt-8 border-t border-gray-900/80">
+        <div className="text-center space-y-2">
+          <span className="px-3 py-1 text-xs font-mono font-semibold uppercase tracking-wider bg-purple-500/10 text-purple-400 rounded-full border border-purple-500/20 inline-flex items-center gap-1.5">
+            <Layers className="w-3.5 h-3.5" />
+            Zero-Orphan Programmatic Index
+          </span>
+          <h3 className="font-bold text-2xl text-white tracking-tight">150 Canonical Route Discovery Matrix</h3>
+          <p className="text-xs text-gray-400 max-w-xl mx-auto">
+            Directly browse all indexed categorical hubs, technical comparisons, DPDP compliance guides, and sovereign Indian benchmarks.
+          </p>
+        </div>
+
+        <DirectoryGrid onSelectPath={(path) => onNavigate && onNavigate(path)} />
       </section>
 
     </div>

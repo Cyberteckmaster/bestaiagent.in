@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { 
   Sparkles, Check, Play, ShieldAlert, Award, ChevronRight, Activity, 
-  HelpCircle, CreditCard, Laptop, ShieldCheck, Cpu, Database, Network, MessageSquare, PlusCircle 
+  HelpCircle, CreditCard, Laptop, ShieldCheck, Cpu, Database, Network, MessageSquare, PlusCircle, Terminal, Zap 
 } from "lucide-react";
 import { Agent } from "../types";
+import McpTestConsole from "./McpTestConsole";
 
 interface MarketplaceViewProps {
   onAgentClick: (agent: Agent) => void;
@@ -15,23 +16,25 @@ interface SellerAgent {
   name: string;
   creator: string;
   description: string;
-  category: string;
+  category: "productivity" | "development" | "analytics" | "mcp" | "india-sovereign";
   price: string;
   proPrice: number;
   rating: number;
   users: string;
-  tag: "Bestseller" | "Popular" | "Trending" | "New";
+  tag: "Bestseller" | "Popular" | "Trending" | "New" | "Verified MCP";
   icon: string;
+  defaultMcpEndpoint?: string;
 }
 
 export default function MarketplaceView({ onAgentClick, setActiveTab }: MarketplaceViewProps) {
   const [activeMarketTab, setActiveMarketTab] = useState("all");
   const [isYearly, setIsYearly] = useState(false);
   const [publishModalOpen, setPublishModalOpen] = useState(false);
+  const [testingMcpServer, setTestingMcpServer] = useState<{ name: string; endpoint: string } | null>(null);
   
   // Custom Agent Publish State
   const [pubName, setPubName] = useState("");
-  const [pubCategory, setPubCategory] = useState("productivity");
+  const [pubCategory, setPubCategory] = useState<"productivity" | "development" | "analytics" | "mcp" | "india-sovereign">("productivity");
   const [pubPrice, setPubPrice] = useState("Freemium");
   const [pubProPrice, setPubProPrice] = useState("₹499");
   const [pubDesc, setPubDesc] = useState("");
@@ -51,6 +54,62 @@ export default function MarketplaceView({ onAgentClick, setActiveTab }: Marketpl
       users: "2.1K",
       tag: "Bestseller",
       icon: "MessageSquare"
+    },
+    {
+      id: "bhashini-indic-voice",
+      name: "Bhashini Indic Voice & Translation Hub",
+      creator: "Digital India AI Stack",
+      description: "Speech-to-text, translation, and natural speech synthesis across 22 scheduled Indian languages.",
+      category: "india-sovereign",
+      price: "Freemium",
+      proPrice: 299,
+      rating: 4.9,
+      users: "4.8K",
+      tag: "Verified MCP",
+      icon: "Cpu",
+      defaultMcpEndpoint: "npx -y @digital-india/mcp-bhashini"
+    },
+    {
+      id: "mcp-postgres-gateway",
+      name: "Postgres Model Context Gateway",
+      creator: "DevContext Labs",
+      description: "Full-fidelity Model Context Protocol (MCP) server providing Claude & Cursor read/write introspection into SQL databases.",
+      category: "mcp",
+      price: "Free",
+      proPrice: 399,
+      rating: 4.9,
+      users: "3.5K",
+      tag: "Verified MCP",
+      icon: "Database",
+      defaultMcpEndpoint: "npx -y @modelcontextprotocol/server-postgres postgresql://localhost/db"
+    },
+    {
+      id: "sarvam-hindi-engine",
+      name: "Sarvam AI Sovereign Reasoning Node",
+      creator: "Sarvam Labs",
+      description: "High-speed token inference fine-tuned on Hindi, Marathi, and Tamil enterprise legal and fintech corpora.",
+      category: "india-sovereign",
+      price: "Freemium",
+      proPrice: 699,
+      rating: 4.8,
+      users: "1.9K",
+      tag: "Trending",
+      icon: "Zap",
+      defaultMcpEndpoint: "npx -y @sarvam/mcp-indic-reasoning"
+    },
+    {
+      id: "mcp-sqlite-memory",
+      name: "SQLite & Vector Memory MCP",
+      creator: "Anthropic Ecosystem",
+      description: "Lightweight local SQLite context bridge with automatic schema discovery and prompt template hooks.",
+      category: "mcp",
+      price: "Free",
+      proPrice: 199,
+      rating: 4.9,
+      users: "5.2K",
+      tag: "Bestseller",
+      icon: "Database",
+      defaultMcpEndpoint: "npx -y @modelcontextprotocol/server-sqlite ./data.db"
     },
     {
       id: "gmail-agent",
@@ -121,7 +180,8 @@ export default function MarketplaceView({ onAgentClick, setActiveTab }: Marketpl
       rating: 5.0,
       users: "1",
       tag: "New",
-      icon: "Sparkles"
+      icon: "Sparkles",
+      defaultMcpEndpoint: pubCategory === "mcp" ? `npx -y @modelcontextprotocol/server-${pubName.toLowerCase().replace(/[^a-z0-9]/g, "-")}` : undefined
     };
 
     setSellerAgents([newAgent, ...sellerAgents]);
@@ -227,35 +287,68 @@ export default function MarketplaceView({ onAgentClick, setActiveTab }: Marketpl
           </div>
 
           {/* Filter tabs */}
-          <div className="flex space-x-1 p-0.5 bg-gray-950 border border-gray-900 rounded-lg">
-            {["all", "productivity", "development", "analytics"].map((tab) => (
+          <div className="flex flex-wrap gap-1 p-1 bg-gray-950 border border-gray-900 rounded-xl">
+            {[
+              { id: "all", label: "All Listings" },
+              { id: "mcp", label: "MCP Servers" },
+              { id: "india-sovereign", label: "Sovereign India AI" },
+              { id: "productivity", label: "Productivity" },
+              { id: "development", label: "Dev Tools" },
+              { id: "analytics", label: "Analytics" },
+            ].map((tab) => (
               <button
-                key={tab}
-                onClick={() => setActiveMarketTab(tab)}
-                className={`rounded px-3 py-1.5 text-xs font-semibold capitalize transition-all ${
-                  activeMarketTab === tab ? "bg-purple-600 text-white" : "text-gray-400 hover:text-white"
+                key={tab.id}
+                onClick={() => setActiveMarketTab(tab.id)}
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition-all ${
+                  activeMarketTab === tab.id ? "bg-purple-600 text-white shadow-md shadow-purple-600/30" : "text-gray-400 hover:text-white"
                 }`}
               >
-                {tab}
+                {tab.label}
               </button>
             ))}
           </div>
         </div>
+
+        {/* Interactive Testing Sandbox Section if an MCP is active */}
+        {testingMcpServer && (
+          <div className="mb-8 p-1 rounded-2xl bg-gradient-to-r from-cyan-500/20 via-purple-500/20 to-indigo-500/20">
+            <div className="bg-slate-950 p-4 sm:p-6 rounded-2xl border border-slate-800 space-y-4">
+              <div className="flex justify-between items-center pb-3 border-b border-slate-800">
+                <div className="flex items-center gap-2 text-cyan-400 font-mono text-sm font-bold">
+                  <Terminal className="w-4 h-4" />
+                  <span>Marketplace Live Protocol Sandbox</span>
+                </div>
+                <button
+                  onClick={() => setTestingMcpServer(null)}
+                  className="text-xs font-mono text-slate-400 hover:text-white bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg"
+                >
+                  Close Sandbox ✕
+                </button>
+              </div>
+              <McpTestConsole
+                serverName={testingMcpServer.name}
+                defaultTransport="stdio"
+                defaultEndpoint={testingMcpServer.endpoint}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Listings grid */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredSellerAgents.map((agent) => (
             <div 
               key={agent.id}
-              className="rounded-2xl border border-gray-800 bg-[#111827]/30 p-5 hover:border-purple-500/20 hover:bg-gradient-to-b hover:from-gray-900/40 hover:to-gray-950/80 transition-all duration-300 flex flex-col justify-between group"
+              className="rounded-2xl border border-gray-800 bg-[#111827]/30 p-5 hover:border-purple-500/30 hover:bg-gradient-to-b hover:from-gray-900/40 hover:to-gray-950/80 transition-all duration-300 flex flex-col justify-between group"
             >
               <div className="space-y-4">
                 <div className="flex justify-between items-start">
                   <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider font-mono ${
                     agent.tag === "Bestseller" ? "bg-amber-950/40 text-amber-400 border border-amber-900/30" :
+                    agent.tag === "Verified MCP" ? "bg-cyan-950/40 text-cyan-400 border border-cyan-800/40" :
                     agent.tag === "Trending" ? "bg-purple-950/40 text-purple-400 border border-purple-900/30" :
                     agent.tag === "New" ? "bg-emerald-950/40 text-emerald-400 border border-emerald-900/30" :
-                    "bg-cyan-950/40 text-cyan-400 border border-cyan-900/30"
+                    "bg-blue-950/40 text-blue-400 border border-blue-900/30"
                   }`}>
                     {agent.tag}
                   </span>
@@ -275,15 +368,26 @@ export default function MarketplaceView({ onAgentClick, setActiveTab }: Marketpl
                   <span className="text-xs font-bold text-gray-200">₹{isYearly ? Math.round(agent.proPrice * 0.8) : agent.proPrice}</span>
                   <span className="text-[10px] text-gray-500 font-normal"> / month</span>
                 </div>
-                <button 
-                  onClick={() => {
-                    // Navigate to dashboard deployments
-                    setActiveTab("dashboard");
-                  }}
-                  className="rounded bg-purple-950/40 hover:bg-purple-900/60 border border-purple-800/30 px-3.5 py-1.5 text-[10px] font-bold text-purple-300 uppercase tracking-widest"
-                >
-                  Host Sandbox
-                </button>
+                <div className="flex items-center gap-2">
+                  {agent.defaultMcpEndpoint && (
+                    <button
+                      onClick={() => setTestingMcpServer({ name: agent.name, endpoint: agent.defaultMcpEndpoint! })}
+                      className="rounded bg-cyan-950/50 hover:bg-cyan-900/70 border border-cyan-800/50 px-2.5 py-1.5 text-[10px] font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+                      title="Test MCP Handshake"
+                    >
+                      <Terminal className="w-3 h-3 text-cyan-400" />
+                      <span>Test MCP</span>
+                    </button>
+                  )}
+                  <button 
+                    onClick={() => {
+                      setActiveTab("dashboard");
+                    }}
+                    className="rounded bg-purple-950/40 hover:bg-purple-900/60 border border-purple-800/30 px-3 py-1.5 text-[10px] font-bold text-purple-300 uppercase tracking-widest cursor-pointer"
+                  >
+                    Host Sandbox
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -448,12 +552,14 @@ export default function MarketplaceView({ onAgentClick, setActiveTab }: Marketpl
                     <label className="block text-[11px] text-gray-500 font-semibold uppercase mb-1">Target Category</label>
                     <select
                       value={pubCategory}
-                      onChange={(e) => setPubCategory(e.target.value)}
+                      onChange={(e) => setPubCategory(e.target.value as any)}
                       className="w-full rounded border border-gray-800 bg-gray-900 px-3 py-2 text-xs text-gray-300 focus:border-purple-500 focus:outline-none"
                     >
                       <option value="productivity">Productivity</option>
                       <option value="development">Development / Code</option>
                       <option value="analytics">Data & Analytics</option>
+                      <option value="mcp">MCP Server</option>
+                      <option value="india-sovereign">Sovereign India AI</option>
                     </select>
                   </div>
                   <div>

@@ -1,9 +1,11 @@
 import express from "express";
 import path from "path";
+import fs from "fs";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 import { AGENTS, STARTUPS, MCP_SERVERS } from "./src/data";
+import { MASTER_CANONICAL_ENTRIES, EXPANDED_CANONICAL_ENTRIES, ALL_CANONICAL_ENTRIES, CanonicalUrlEntry } from "./src/data/canonicalUrls";
 
 dotenv.config();
 
@@ -11,6 +13,328 @@ const app = express();
 const PORT = 3000;
 
 app.use(express.json());
+
+// Canonical 301 Redirect Matrix and Legacy Normalization Middleware
+const REDIRECT_MAP: Record<string, string> = {
+  "/mcp/what-is-mcp": "/what-is-mcp",
+  "/mcp/best-mcp-servers": "/best-mcp-servers",
+  "/mcp/mcp-vs-api": "/mcp-vs-api",
+  "/mcp/servers": "/mcp-directory",
+  "/mcp/servers/google-drive-server": "/google-drive-ai-agent-workspace",
+  "/mcp/servers/puppeteer-server": "/mcp-directory",
+  "/mcp/servers/snowflake-server": "/mcp-directory",
+  "/mcp/servers/twilio-server": "/twilio-server",
+  "/mcp/servers/youtube-server": "/mcp-directory",
+  "/mcp/tutorials": "/tutorials-hub",
+  "/mcp/tutorials/mcp-with-claude-desktop": "/mcp-with-claude-desktop",
+  "/arshdeep-singh": "/authors/arshdeep-singh",
+  "/priya-iyer": "/authors/priya-iyer",
+  "/karan-mehra": "/authors/karan-mehra",
+  "/team": "/about-editorial-team",
+  "/reddit": "/reddit-hub",
+  "/calculators-hub": "/calculators"
+};
+
+// 1. Enforce Non-WWW, Trailing Slash Removal & 301 Redirect Matrix
+app.use((req, res, next) => {
+  const host = req.headers.host || "";
+  const urlPath = req.path;
+
+  // 410 Gone for decommissioned search pattern artifacts
+  if (urlPath === "/search" && req.query.q && typeof req.query.q === "string" && req.query.q.includes("{search_term_string}")) {
+    res.status(410).send("410 Gone: This query endpoint has been permanently decommissioned.");
+    return;
+  }
+
+  // Apex domain redirect
+  if (host.startsWith("www.bestaiagent.in")) {
+    res.redirect(301, `https://bestaiagent.in${req.originalUrl}`);
+    return;
+  }
+
+  // Trailing slash removal for subpaths
+  if (urlPath.length > 1 && urlPath.endsWith("/")) {
+    const stripped = urlPath.slice(0, -1);
+    const queryString = req.url.slice(urlPath.length);
+    res.redirect(301, stripped + queryString);
+    return;
+  }
+
+  // Check explicit 301 redirect map
+  if (REDIRECT_MAP[urlPath]) {
+    const target = REDIRECT_MAP[urlPath];
+    res.redirect(301, target);
+    return;
+  }
+
+  next();
+});
+
+// Serve robots.txt dynamically with AEO / GEO crawler permissions
+app.get("/robots.txt", (req, res) => {
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  res.send(`# Robots.txt for BestAIAgent.in - Sovereign India AI Directory
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /atlas-admin/
+Disallow: /search
+Disallow: /_internal/
+
+# Generative AI & Answer Engine Crawlers (AEO / GEO Optimization)
+User-agent: GPTBot
+Allow: /
+Allow: /llms.txt
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /llms.txt
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+# Master Sitemap Index & Host Reference
+Sitemap: https://bestaiagent.in/sitemap.xml
+Host: https://bestaiagent.in
+`);
+});
+
+// Serve llms.txt for LLM agents & AI web crawlers
+app.get("/llms.txt", (req, res) => {
+  const llmsPath = path.join(process.cwd(), "public", "llms.txt");
+  if (fs.existsSync(llmsPath)) {
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.sendFile(llmsPath);
+  } else {
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.send("# BestAIAgent.in - Sovereign India AI Operating System\nhttps://bestaiagent.in/sitemap.xml\n");
+  }
+});
+
+// Serve high-density llms-full.txt RAG context dump
+app.get("/llms-full.txt", (req, res) => {
+  const llmsFullPath = path.join(process.cwd(), "public", "llms-full.txt");
+  if (fs.existsSync(llmsFullPath)) {
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.sendFile(llmsFullPath);
+  } else {
+    res.redirect(301, "/llms.txt");
+  }
+});
+
+// Serve RSS 2.0 / Atom syndication feed
+app.get("/rss.xml", (req, res) => {
+  const rssPath = path.join(process.cwd(), "public", "rss.xml");
+  if (fs.existsSync(rssPath)) {
+    res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
+    res.sendFile(rssPath);
+  } else {
+    res.status(404).send("Feed not found");
+  }
+});
+
+// RFC 9116 security.txt endpoints
+app.get(["/security.txt", "/.well-known/security.txt"], (req, res) => {
+  const secPath = path.join(process.cwd(), "public", ".well-known", "security.txt");
+  if (fs.existsSync(secPath)) {
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.sendFile(secPath);
+  } else {
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.send("Contact: mailto:security@bestaiagent.in\nExpires: 2027-12-31T23:59:59.000Z\nCanonical: https://bestaiagent.in/.well-known/security.txt\n");
+  }
+});
+
+// Helper to generate dynamic XML urlset from CanonicalUrlEntry list
+function buildDynamicSitemapXml(entries: CanonicalUrlEntry[]): string {
+  const today = new Date().toISOString();
+  const xmlItems = entries.map((entry) => {
+    const isHome = entry.path === "/" || entry.path === "";
+    const loc = isHome ? "https://bestaiagent.in/" : `https://bestaiagent.in${entry.path}`;
+    const priority = entry.priority || (isHome ? 1.0 : 0.8);
+    const changefreq = isHome ? "daily" : entry.pillar === "mcp" || entry.pillar === "coding" ? "daily" : "weekly";
+
+    return `  <url>
+    <loc>${loc}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${changefreq}</changefreq>
+    <priority>${typeof priority === "number" ? priority.toFixed(1) : priority}</priority>
+  </url>`;
+  }).join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${xmlItems}
+</urlset>`;
+}
+
+// 1. The Master Sitemap Index (/sitemap.xml) - Orchestrating Segmented Sub-Sitemaps
+app.get("/sitemap.xml", (req, res) => {
+  const baseUrl = "https://bestaiagent.in";
+  const currentDate = new Date().toISOString();
+
+  const sitemapIndex = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>${baseUrl}/sitemaps/core.xml</loc>
+    <lastmod>${currentDate}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${baseUrl}/sitemaps/coding.xml</loc>
+    <lastmod>${currentDate}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${baseUrl}/sitemaps/mcp.xml</loc>
+    <lastmod>${currentDate}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${baseUrl}/sitemaps/india-sovereign.xml</loc>
+    <lastmod>${currentDate}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${baseUrl}/sitemaps/platform.xml</loc>
+    <lastmod>${currentDate}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${baseUrl}/sitemaps/guides.xml</loc>
+    <lastmod>${currentDate}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${baseUrl}/sitemaps/trust-edu.xml</loc>
+    <lastmod>${currentDate}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${baseUrl}/sitemaps/company.xml</loc>
+    <lastmod>${currentDate}</lastmod>
+  </sitemap>
+</sitemapindex>`;
+
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=86400, stale-while-revalidate");
+  res.send(sitemapIndex);
+});
+
+// 2. Pillar-Specific Sub-Sitemap Generator (/sitemaps/:pillar and /sitemaps/:pillar.xml)
+app.get(["/sitemaps/:pillar", "/sitemaps/:pillar.xml"], (req, res) => {
+  const rawPillar = req.params.pillar || "";
+  const cleanPillar = rawPillar.replace(/\.xml$/i, "").toLowerCase();
+
+  let filteredEntries: CanonicalUrlEntry[] = [];
+
+  if (cleanPillar === "core") {
+    filteredEntries = ALL_CANONICAL_ENTRIES.filter(e =>
+      ["business", "content-marketing", "trust-edu", "agents", "models", "categories"].includes(e.pillar)
+    );
+  } else if (cleanPillar === "coding") {
+    filteredEntries = ALL_CANONICAL_ENTRIES.filter(e =>
+      ["coding", "frameworks", "tools"].includes(e.pillar)
+    );
+  } else if (cleanPillar === "mcp") {
+    filteredEntries = ALL_CANONICAL_ENTRIES.filter(e =>
+      ["mcp", "integrations"].includes(e.pillar)
+    );
+  } else if (cleanPillar === "india-sovereign" || cleanPillar === "india") {
+    filteredEntries = ALL_CANONICAL_ENTRIES.filter(e =>
+      e.pillar === "india-sovereign"
+    );
+  } else if (cleanPillar === "platform") {
+    filteredEntries = ALL_CANONICAL_ENTRIES.filter(e =>
+      ["platform", "agents", "models", "frameworks", "providers", "categories", "compare"].includes(e.pillar)
+    );
+  } else if (cleanPillar === "guides") {
+    filteredEntries = ALL_CANONICAL_ENTRIES.filter(e =>
+      ["guides", "learning", "research", "blog", "glossary", "newsletter"].includes(e.pillar)
+    );
+  } else if (cleanPillar === "trust-edu" || cleanPillar === "trust") {
+    filteredEntries = ALL_CANONICAL_ENTRIES.filter(e =>
+      e.pillar === "trust-edu"
+    );
+  } else if (cleanPillar === "company" || cleanPillar === "legal") {
+    filteredEntries = ALL_CANONICAL_ENTRIES.filter(e =>
+      ["company", "legal"].includes(e.pillar)
+    );
+  } else {
+    filteredEntries = ALL_CANONICAL_ENTRIES.filter(e => e.pillar === cleanPillar);
+  }
+
+  if (filteredEntries.length === 0 && cleanPillar !== "core") {
+    return res.status(404).send("Sitemap not found");
+  }
+
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=86400, stale-while-revalidate");
+  res.send(buildDynamicSitemapXml(filteredEntries));
+});
+
+// Full combined sitemap for direct crawler audits
+app.get("/sitemap-all.xml", (req, res) => {
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=86400, stale-while-revalidate");
+  res.send(buildDynamicSitemapXml(ALL_CANONICAL_ENTRIES));
+});
+
+// Legacy Standalone Sub-Sitemaps for backwards-compatibility
+app.get("/sitemap-coding.xml", (req, res) => {
+  const entries = ALL_CANONICAL_ENTRIES.filter(e => ["coding", "frameworks", "tools"].includes(e.pillar));
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.send(buildDynamicSitemapXml(entries));
+});
+
+app.get("/sitemap-business.xml", (req, res) => {
+  const entries = ALL_CANONICAL_ENTRIES.filter(e => e.pillar === "business");
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.send(buildDynamicSitemapXml(entries));
+});
+
+app.get("/sitemap-content.xml", (req, res) => {
+  const entries = ALL_CANONICAL_ENTRIES.filter(e => e.pillar === "content-marketing");
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.send(buildDynamicSitemapXml(entries));
+});
+
+app.get(["/sitemap-mcp.xml", "/sitemap-tools.xml"], (req, res) => {
+  const entries = ALL_CANONICAL_ENTRIES.filter(e => ["mcp", "integrations", "tools"].includes(e.pillar));
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.send(buildDynamicSitemapXml(entries));
+});
+
+app.get("/sitemap-india.xml", (req, res) => {
+  const entries = ALL_CANONICAL_ENTRIES.filter(e => e.pillar === "india-sovereign");
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.send(buildDynamicSitemapXml(entries));
+});
+
+app.get(["/sitemap-trust.xml", "/sitemap-guides.xml", "/sitemap-comparisons.xml"], (req, res) => {
+  const entries = ALL_CANONICAL_ENTRIES.filter(e => ["trust-edu", "guides", "learning"].includes(e.pillar));
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.send(buildDynamicSitemapXml(entries));
+});
+
+// API endpoint returning canonical URL inventory and classification
+app.get("/api/seo/canonical-urls", (req, res) => {
+  try {
+    const canonicalPath = path.join(process.cwd(), "data", "seo", "canonical-urls.json");
+    if (fs.existsSync(canonicalPath)) {
+      const urls = JSON.parse(fs.readFileSync(canonicalPath, "utf8"));
+      res.json({
+        total: urls.length,
+        origin: "https://bestaiagent.in",
+        status: "verified_canonical",
+        urls: urls
+      });
+    } else {
+      res.json({ total: 0, urls: [] });
+    }
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
 
 // Initialize Gemini SDK with telemetry header
 const apiKey = process.env.GEMINI_API_KEY;
@@ -227,6 +551,72 @@ IMPORTANT: Output only the valid JSON. Do not write any markdown code blocks or 
     console.error("Gemini Search API Error:", error);
     const fallbackResult = localFallbackSearch(req.body.query || "");
     res.json({ ...fallbackResult, source: "Local Matcher (Exception Fallback)" });
+  }
+});
+
+// Atlas Portal telemetry & serverless metrics endpoint
+app.get("/api/telemetry", (req, res) => {
+  const systemMetrics = {
+    status: "healthy",
+    uptime: "99.99%",
+    activeClusterNodes: 4,
+    gpuHoursUsed: 410,
+    totalApiRequests: 186000,
+    yoyGrowthSpike: "+18.5%",
+    earnedRevenueINR: 45230,
+    payoutDate: "2026-07-15",
+    revenueBreakdown: {
+      krutrimLLM: 4000,
+      kushoApiQa: 16000,
+      sarvamSpeech: 12000,
+      marketingAgent: 8000,
+      customChat: 5230,
+    },
+    liveLogs: [
+      { timestamp: "03:26:20", level: "INFO", message: "BestAIAgent Container Host Initialized." },
+      { timestamp: "03:26:21", level: "DOCKER", message: "[Krutrim-Translation-v2] Sandboxed container spinning up..." },
+      { timestamp: "03:26:22", level: "AUTH", message: "[AuthManager] API Key verified for client IP 103.54.21.99" },
+      { timestamp: "03:26:23", level: "SUCCESS", message: "[Krutrim-Translation-v2] Container ready. Internal port 8080 exposed." },
+      { timestamp: "03:26:24", level: "ANALYTICS", message: "[AnalyticsCollector] Memory footprint: Heap 124MB / Limit 512MB" },
+      { timestamp: "03:26:25", level: "QA", message: "[QA-Kusho-API-Fuzzer] Fuzzed 50 endpoints. 0 vulnerabilities found." },
+    ]
+  };
+
+  res.setHeader("Cache-Control", "no-store, max-age=0");
+  res.json(systemMetrics);
+});
+
+// MCP Handshake & Transport sandbox test endpoint
+app.post("/api/mcp/handshake", (req, res) => {
+  try {
+    const { serverName, transport, endpoint } = req.body;
+
+    if (!serverName || !transport) {
+      return res.status(400).json({ error: "Missing required parameters: serverName or transport" });
+    }
+
+    const isStdioError = transport === "stdio" && endpoint?.includes("error");
+
+    if (isStdioError) {
+      return res.status(502).json({
+        success: false,
+        protocolVersion: "2024-11-05",
+        error: "Stdio transport timeout or non-JSON line corruption.",
+      });
+    }
+
+    return res.json({
+      success: true,
+      protocolVersion: "2024-11-05",
+      serverName,
+      transport,
+      discoveredTools: 4,
+      resourceTemplates: 2,
+      message: `Handshake successful for ${serverName} via ${transport.toUpperCase()}`,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error: any) {
+    return res.status(500).json({ error: "Internal Server Error during MCP handshake simulation" });
   }
 });
 

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>BestAIAgent.in - Sovereign India AI Operating System &amp; MCP Directory</title>
+  <link>https://bestaiagent.in</link>
+  <description>The latest autonomous AI agents, Model Context Protocol (MCP) servers, benchmarks, and enterprise implementation guides for India and global software teams.</description>
+  <language>en-IN</language>
+  <lastBuildDate>Fri, 28 Aug 2026 12:00:00 +0530</lastBuildDate>
+  <atom:link href="https://bestaiagent.in/rss.xml" rel="self" type="application/rss+xml" />
+  
+  <item>
+    <title>Cursor vs Claude Code: 2026 Empirical Benchmark &amp; SWE-bench Audit</title>
+    <link>https://bestaiagent.in/cursor-vs-claude-code</link>
+    <description>Side-by-side technical evaluation of IDE-integrated vs terminal-based autonomous agents on multi-file issue resolution and token latency.</description>
+    <pubDate>Fri, 28 Aug 2026 09:30:00 +0530</pubDate>
+    <guid>https://bestaiagent.in/cursor-vs-claude-code</guid>
+  </item>
+
+  <item>
+    <title>Model Context Protocol (MCP) Server Directory &amp; Developer Guide</title>
+    <link>https://bestaiagent.in/mcp-directory</link>
+    <description>Complete registry of verified open-source MCP connectors for PostgreSQL, GitHub, Notion, and Indian banking APIs.</description>
+    <pubDate>Thu, 27 Aug 2026 14:00:00 +0530</pubDate>
+    <guid>https://bestaiagent.in/mcp-directory</guid>
+  </item>
+
+  <item>
+    <title>DPDP Act 2023 Compliance &amp; Sovereign Data Residency Checklist for AI Agents</title>
+    <link>https://bestaiagent.in/dpdp-compliance-evaluation-checklist</link>
+    <description>Essential 42-point regulatory evaluation guide for deploying AI agents in Indian enterprises without cross-border data leakage.</description>
+    <pubDate>Wed, 26 Aug 2026 11:15:00 +0530</pubDate>
+    <guid>https://bestaiagent.in/dpdp-compliance-evaluation-checklist</guid>
+  </item>
+</channel>
+</rss>

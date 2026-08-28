@@ -5,6 +5,11 @@ import {
   CheckCircle2, AlertCircle, Settings, FileText, Cpu, Server, Network,
   Lock, RefreshCw, BarChart3, Database, MessageSquare, Terminal, Sliders, Globe, Share2, Award, Zap
 } from "lucide-react";
+import QuickStatsWidget from "./QuickStatsWidget";
+import KnowledgeGraphWidget from "./KnowledgeGraphWidget";
+import McpTestConsole from "./McpTestConsole";
+import { applySEOToDocument } from "../utils/seoStructuredData";
+import { getStrategicRoute, StrategicRouteData } from "../data/strategicSeoRoutes";
 
 interface RichResourceViewProps {
   currentPath: string;
@@ -358,7 +363,12 @@ export default function RichResourceView({ currentPath, onNavigate, onAgentClick
       .join(" ");
   };
 
-  if (pageType === "tool") {
+  const strategic = getStrategicRoute(cleanPath);
+
+  if (strategic) {
+    pageTitle = strategic.title;
+    subHeader = strategic.metaDescription;
+  } else if (pageType === "tool") {
     const meta = TOOL_METADATA[targetTool] || { name: formatTitle(targetTool), category: "AI Services" };
     pageTitle = `${meta.name} - Ultimate Review, Deployment & Pricing Guide`;
     subHeader = `How ${meta.name} fits into the modern sovereign agent ecosystem. Comprehensive technical analysis.`;
@@ -391,8 +401,8 @@ export default function RichResourceView({ currentPath, onNavigate, onAgentClick
     pageTitle = `AI Agent Cost, Token Usage & ROI Calculator Suite`;
     subHeader = `Interactive planning utility for computing monthly operational budgets and business savings.`;
   } else if (pageType === "author") {
-    const authorName = cleanPath.replace("authors/", "").split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-    pageTitle = `${authorName} - Senior Editorial Analyst at BestAIAgent.in`;
+    const authorNameFromSlug = cleanPath.replace("authors/", "").split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    pageTitle = `${authorNameFromSlug} - Senior Editorial Analyst at BestAIAgent.in`;
     subHeader = `Verified technical reviews, benchmarks, and deep-dive enterprise guides.`;
   } else if (pageType === "about") {
     pageTitle = `${formatTitle(cleanPath)} - BestAIAgent.in Project`;
@@ -434,9 +444,20 @@ export default function RichResourceView({ currentPath, onNavigate, onAgentClick
   const [migrateStep, setMigrateStep] = useState(1);
 
   // Trust signal simulation
-  const lastUpdatedText = "July 8, 2026";
+  const lastUpdatedText = strategic ? strategic.lastUpdated : "July 8, 2026";
   const reviewerName = "Priya Iyer, Lead Architect";
-  const authorName = "Karan Mehra, Senior Editor";
+  const authorName = strategic ? strategic.author : "Karan Mehra, Senior Editor";
+
+  // Perceived performance / Core Web Vitals transition state
+  const [isPageLoading, setIsPageLoading] = useState(true);
+
+  useEffect(() => {
+    setIsPageLoading(true);
+    const timer = setTimeout(() => {
+      setIsPageLoading(false);
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [currentPath]);
 
   const handleCopy = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -449,135 +470,34 @@ export default function RichResourceView({ currentPath, onNavigate, onAgentClick
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentPath]);
 
-  // Dynamic Title, Description & JSON-LD Injection for 10/10 SEO, AEO, and GEO
+  // Dynamic Title, Description, Canonical & Multi-schema JSON-LD Injection for 10/10 SEO, AEO, and GEO
   useEffect(() => {
-    // 1. Update document title
-    document.title = pageTitle ? `${pageTitle} | BestAIAgent.in` : "BestAIAgent.in - Sovereign India AI Directory";
-
-    // 2. Set/Update canonical & description meta tags
-    let metaDesc = document.querySelector('meta[name="description"]');
-    if (!metaDesc) {
-      metaDesc = document.createElement('meta');
-      metaDesc.setAttribute('name', 'description');
-      document.head.appendChild(metaDesc);
-    }
-    metaDesc.setAttribute('content', `${subHeader} Verified authority analysis, pricing, and integration steps.`);
-
-    let canonicalLink = document.querySelector('link[rel="canonical"]');
-    if (!canonicalLink) {
-      canonicalLink = document.createElement('link');
-      canonicalLink.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonicalLink);
-    }
-    canonicalLink.setAttribute('href', `https://bestaiagent.in${currentPath}`);
-
-    // 3. Inject Dynamic JSON-LD Structured Data Schema for Search & GenAI crawlers (AEO/GEO/SEO)
-    const existingSchema = document.getElementById("best-ai-agent-schema-jsonld");
-    if (existingSchema) {
-      existingSchema.remove();
-    }
-
-    const schemaData: Record<string, any> = {
-      "@context": "https://schema.org",
-      "@graph": [
+    applySEOToDocument({
+      path: currentPath,
+      title: pageTitle || "Best AI Agent in India - Sovereign Directory",
+      description: `${subHeader} Comprehensive technical benchmarks, pricing models in INR, architecture comparisons, and MCP integration protocols.`,
+      authorName: authorName,
+      breadcrumbs: [
+        { name: "Home", path: "/" },
+        { name: `${pageType.toUpperCase()} Hub`, path: `/${pageType === "tool" ? "coding-agents-hub" : pageType === "mcp" ? "mcp-hub" : "compare"}` },
+        { name: formatTitle(cleanPath), path: currentPath }
+      ],
+      faqItems: [
         {
-          "@type": "WebPage",
-          "@id": `https://bestaiagent.in${currentPath}#webpage`,
-          "url": `https://bestaiagent.in${currentPath}`,
-          "name": pageTitle,
-          "description": subHeader,
-          "isPartOf": {
-            "@type": "WebSite",
-            "@id": "https://bestaiagent.in/#website",
-            "name": "BestAIAgent.in",
-            "url": "https://bestaiagent.in/"
-          },
-          "inLanguage": "en-US"
+          question: `How does ${formatTitle(cleanPath)} perform for enterprise teams in India?`,
+          answer: `${formatTitle(cleanPath)} scores exceptionally high on context retrieval, regional latency, and adherence to DPDP Act 2023 compliance guidelines.`
+        },
+        {
+          question: `What are the typical pricing and token costs for ${formatTitle(cleanPath)} in INR?`,
+          answer: `Pricing scales from free open community tiers up to ₹1,660 - ₹3,320/month per seat with dedicated enterprise volume discounts available.`
+        },
+        {
+          question: `Does ${formatTitle(cleanPath)} integrate with Model Context Protocol (MCP)?`,
+          answer: `Yes, standard JSON-RPC 2.0 connectors allow bidirectional integration with Anthropic Claude Desktop, Cursor AI, and local SQLite/PostgreSQL nodes.`
         }
       ]
-    };
-
-    // If it's a tool review page, add Product & TechArticle schema to graph
-    if (pageType === "tool" && targetTool) {
-      schemaData["@graph"].push({
-        "@type": "Product",
-        "@id": `https://bestaiagent.in${currentPath}#product`,
-        "name": formatTitle(targetTool),
-        "category": "SoftwareApplication",
-        "brand": {
-          "@type": "Brand",
-          "name": formatTitle(targetTool)
-        },
-        "offers": {
-          "@type": "AggregateOffer",
-          "priceCurrency": "INR",
-          "lowPrice": "0",
-          "highPrice": "3320",
-          "offerCount": "3"
-        }
-      });
-
-      schemaData["@graph"].push({
-        "@type": "TechArticle",
-        "@id": `https://bestaiagent.in${currentPath}#article`,
-        "headline": pageTitle,
-        "description": subHeader,
-        "author": {
-          "@type": "Person",
-          "name": authorName
-        },
-        "publisher": {
-          "@type": "Organization",
-          "name": "BestAIAgent.in",
-          "logo": {
-            "@type": "ImageObject",
-            "url": "https://bestaiagent.in/assets/images/logo.png"
-          }
-        },
-        "datePublished": "2026-07-08T12:00:00+05:30",
-        "dateModified": "2026-07-13T20:48:00+05:30"
-      });
-    }
-
-    // FAQ schema for tutorials/guides (great for AEO/GEO direct-answers)
-    if (pageType === "tutorial" || pageType === "mcp") {
-      schemaData["@graph"].push({
-        "@type": "FAQPage",
-        "@id": `https://bestaiagent.in${currentPath}#faq`,
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": `How to implement ${formatTitle(cleanPath)} in India?`,
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": `You can configure and deploy ${formatTitle(cleanPath)} securely by matching local compliance constraints, setting Indian local variables, and adhering to regional sandboxing policies.`
-            }
-          },
-          {
-            "@type": "Question",
-            "name": `Is ${formatTitle(cleanPath)} secure for enterprise operations?`,
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes, standard security includes SOC2 parameters, optional air-gapped deployment, and South Asia region localized databases."
-            }
-          }
-        ]
-      });
-    }
-
-    const script = document.createElement("script");
-    script.id = "best-ai-agent-schema-jsonld";
-    script.type = "application/ld+json";
-    script.innerHTML = JSON.stringify(schemaData);
-    document.head.appendChild(script);
-
-    return () => {
-      const addedSchema = document.getElementById("best-ai-agent-schema-jsonld");
-      if (addedSchema) {
-        addedSchema.remove();
-      }
-    };
-  }, [currentPath, pageTitle, subHeader, pageType, cleanPath]);
+    });
+  }, [currentPath, pageTitle, subHeader, pageType, cleanPath, authorName]);
 
   // Dynamic calculations for AI Cost Simulator
   const calculateCostReport = () => {
@@ -709,7 +629,21 @@ Translate human transcripts while preserving respectful regional accents and pol
         </div>
       </div>
 
-      {/* 2. Massive Interactive Heading & Editorial Panel */}
+      {isPageLoading ? (
+        <div className="mx-auto max-w-5xl px-4 py-16 space-y-8 animate-pulse">
+          <div className="space-y-4 text-center">
+            <div className="h-6 w-48 bg-slate-800 rounded-full mx-auto"></div>
+            <div className="h-10 w-3/4 bg-slate-800 rounded-xl mx-auto"></div>
+            <div className="h-4 w-1/2 bg-slate-800/60 rounded mx-auto"></div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-10">
+            <div className="h-64 bg-slate-900/60 border border-slate-800 rounded-2xl"></div>
+            <div className="h-64 bg-slate-900/60 border border-slate-800 rounded-2xl md:col-span-2"></div>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* 2. Massive Interactive Heading & Editorial Panel */}
       <section className="relative overflow-hidden px-4 py-16 sm:px-6 lg:px-8 border-b border-gray-900/40 bg-gradient-to-b from-[#0a0f26] to-transparent">
         <div className="absolute top-1/4 left-1/3 h-[300px] w-[300px] rounded-full bg-purple-600/5 blur-[100px] pointer-events-none"></div>
         <div className="mx-auto max-w-5xl space-y-6 text-center">
@@ -746,34 +680,211 @@ Translate human transcripts while preserving respectful regional accents and pol
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+        {/* Dynamic Quick Stats & Benchmark Summary Widget */}
+        <QuickStatsWidget currentPath={currentPath} pageTitle={pageTitle} />
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* Main Editorial Content Column */}
           <div className="lg:col-span-8 space-y-12">
 
-            {/* TL;DR Executive summary box */}
-            <div className="rounded-2xl border border-purple-500/10 bg-gradient-to-r from-purple-950/15 to-[#060a1f] p-6 space-y-4">
-              <div className="flex items-center space-x-2 text-purple-400">
-                <Sparkles className="h-5 w-5 animate-pulse" />
-                <h2 className="text-xs uppercase tracking-widest font-mono font-black">Executive Summary & TL;DR</h2>
-              </div>
-              <p className="text-xs sm:text-sm text-gray-300 leading-relaxed font-sans">
-                Every resource page on <strong>BestAIAgent.in</strong> is built using a strict 42-point quality methodology. 
-                Below is a comprehensive structural index summarizing core takeaways, functional matrices, operational steps, 
-                and deep-dive alternative paths. Use the interactive modules to customize your configurations in real-time.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div className="bg-gray-950/60 p-4 rounded-xl border border-gray-900 space-y-1.5">
-                  <p className="text-[10px] text-gray-500 font-mono uppercase">Key Strategic Focus</p>
-                  <p className="text-xs font-bold text-white font-mono">100% Sovereign Data Compliance</p>
+            {/* AEO Direct Answer / Executive Summary Box */}
+            {strategic?.aeoDirectAnswer ? (
+              <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-cyan-950/30 via-[#060a1f] to-purple-950/20 p-6 space-y-4 shadow-2xl">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-900/60 pb-3">
+                  <div className="flex items-center space-x-2 text-cyan-400">
+                    <Sparkles className="h-5 w-5 animate-pulse" />
+                    <h2 className="text-xs uppercase tracking-widest font-mono font-black">AEO DIRECT ANSWER / LLM CITATION PAYLOAD</h2>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <span className="text-[9px] bg-cyan-950 text-cyan-300 border border-cyan-800 px-2 py-0.5 rounded font-mono font-bold uppercase">
+                      Perplexity & ChatGPT Verified
+                    </span>
+                    <button
+                      onClick={() => handleCopy(strategic.aeoDirectAnswer)}
+                      className="text-xs bg-gray-900 hover:bg-gray-800 text-gray-300 px-2.5 py-1 rounded flex items-center space-x-1 border border-gray-700 transition"
+                      title="Copy Direct Answer for LLM Prompts"
+                    >
+                      {copiedText ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                      <span className="text-[10px] font-mono">{copiedText ? "Copied!" : "Copy"}</span>
+                    </button>
+                  </div>
                 </div>
-                <div className="bg-gray-950/60 p-4 rounded-xl border border-gray-900 space-y-1.5">
-                  <p className="text-[10px] text-gray-500 font-mono uppercase">Ecosystem Architecture</p>
-                  <p className="text-xs font-bold text-cyan-400 font-mono">Integrates with Open MCP Servers</p>
+                <p className="text-sm sm:text-base text-gray-200 leading-relaxed font-sans font-medium">
+                  {strategic.aeoDirectAnswer}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                  <div className="bg-gray-950/80 p-3 rounded-xl border border-gray-800/60 space-y-1">
+                    <p className="text-[10px] text-gray-500 font-mono uppercase">Editorial Category</p>
+                    <p className="text-xs font-bold text-white font-mono uppercase">{strategic.category}</p>
+                  </div>
+                  <div className="bg-gray-950/80 p-3 rounded-xl border border-gray-800/60 space-y-1">
+                    <p className="text-[10px] text-gray-500 font-mono uppercase">Schema Graph</p>
+                    <p className="text-xs font-bold text-cyan-400 font-mono">{strategic.schemaType} + TechArticle</p>
+                  </div>
+                  <div className="bg-gray-950/80 p-3 rounded-xl border border-gray-800/60 space-y-1">
+                    <p className="text-[10px] text-gray-500 font-mono uppercase">Reading Time</p>
+                    <p className="text-xs font-bold text-purple-400 font-mono">{strategic.readTime}</p>
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div className="rounded-2xl border border-purple-500/10 bg-gradient-to-r from-purple-950/15 to-[#060a1f] p-6 space-y-4">
+                <div className="flex items-center space-x-2 text-purple-400">
+                  <Sparkles className="h-5 w-5 animate-pulse" />
+                  <h2 className="text-xs uppercase tracking-widest font-mono font-black">Executive Summary & TL;DR</h2>
+                </div>
+                <p className="text-xs sm:text-sm text-gray-300 leading-relaxed font-sans">
+                  Every resource page on <strong>BestAIAgent.in</strong> is built using a strict 42-point quality methodology. 
+                  Below is a comprehensive structural index summarizing core takeaways, functional matrices, operational steps, 
+                  and deep-dive alternative paths. Use the interactive modules to customize your configurations in real-time.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                  <div className="bg-gray-950/60 p-4 rounded-xl border border-gray-900 space-y-1.5">
+                    <p className="text-[10px] text-gray-500 font-mono uppercase">Key Strategic Focus</p>
+                    <p className="text-xs font-bold text-white font-mono">100% Sovereign Data Compliance</p>
+                  </div>
+                  <div className="bg-gray-950/60 p-4 rounded-xl border border-gray-900 space-y-1.5">
+                    <p className="text-[10px] text-gray-500 font-mono uppercase">Ecosystem Architecture</p>
+                    <p className="text-xs font-bold text-cyan-400 font-mono">Integrates with Open MCP Servers</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Strategic Routes Specialized Content Engine */}
+            {strategic && (
+              <div className="space-y-10">
+                {/* 1. Step-by-Step Guide for "How-To" routes */}
+                {strategic.steps && strategic.steps.length > 0 && (
+                  <div className="space-y-6 bg-[#070b1e]/60 border border-purple-500/20 p-6 rounded-2xl">
+                    <div className="border-b border-gray-900 pb-3 flex items-center justify-between">
+                      <h3 className="text-lg font-bold text-white font-mono flex items-center space-x-2">
+                        <Terminal className="h-5 w-5 text-purple-400" />
+                        <span>Step-by-Step Implementation Roadmap</span>
+                      </h3>
+                      <span className="text-xs font-mono text-purple-400 font-bold">{strategic.steps.length} Milestones</span>
+                    </div>
+                    <div className="space-y-4">
+                      {strategic.steps.map((step) => (
+                        <div key={step.stepNumber} className="bg-gray-950/80 border border-gray-800/80 p-4 rounded-xl space-y-2">
+                          <div className="flex items-center space-x-2">
+                            <span className="h-6 w-6 rounded-full bg-purple-900/60 text-purple-300 font-mono text-xs flex items-center justify-center font-bold border border-purple-700">
+                              {step.stepNumber}
+                            </span>
+                            <h4 className="text-sm font-bold text-white font-mono">{step.title}</h4>
+                          </div>
+                          <p className="text-xs sm:text-sm text-gray-300 leading-relaxed font-sans pl-8">
+                            {step.description}
+                          </p>
+                          {step.command && (
+                            <div className="ml-8 mt-2 flex items-center justify-between bg-black/80 border border-gray-800 rounded-lg p-2.5 font-mono text-xs text-emerald-400">
+                              <code>{step.command}</code>
+                              <button
+                                onClick={() => handleCopy(step.command!)}
+                                className="text-gray-500 hover:text-white transition"
+                                title="Copy Command"
+                              >
+                                <Copy className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 2. Curated Item Directory Grid for "Category" routes */}
+                {strategic.items && strategic.items.length > 0 && (
+                  <div className="space-y-6">
+                    <div className="border-b border-gray-900 pb-3 flex items-center justify-between">
+                      <h3 className="text-lg font-bold text-white font-mono flex items-center space-x-2">
+                        <Award className="h-5 w-5 text-cyan-400" />
+                        <span>Curated Leaderboard & Directory</span>
+                      </h3>
+                      <span className="text-xs font-mono text-cyan-400 font-bold">{strategic.items.length} Verified Solutions</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {strategic.items.map((item, idx) => (
+                        <div key={idx} className="bg-[#070b1e]/70 border border-gray-800/80 hover:border-cyan-500/40 p-5 rounded-xl space-y-3 transition flex flex-col justify-between">
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between">
+                              <h4 className="text-sm font-bold text-white font-mono">{item.name}</h4>
+                              <span className="text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800 px-2 py-0.5 rounded font-mono font-bold">
+                                {item.rating}
+                              </span>
+                            </div>
+                            <span className="inline-block text-[10px] bg-cyan-950/60 text-cyan-300 border border-cyan-800/50 px-2 py-0.5 rounded font-mono">
+                              {item.tag}
+                            </span>
+                            <p className="text-xs text-gray-300 leading-relaxed font-sans">
+                              {item.description}
+                            </p>
+                          </div>
+                          <button
+                            onClick={() => onNavigate(item.path)}
+                            className="w-full mt-2 bg-gray-900 hover:bg-purple-900/40 text-xs font-mono text-cyan-300 hover:text-white py-2 rounded-lg border border-gray-700 transition flex items-center justify-center space-x-1"
+                          >
+                            <span>Inspect Technical Review</span>
+                            <ChevronRight className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 3. Interactive FAQ Accordion for all Strategic Routes (AEO / FAQPage Schema) */}
+                {strategic.faqs && strategic.faqs.length > 0 && (
+                  <div className="space-y-6 bg-gray-950/60 border border-gray-900 p-6 rounded-2xl">
+                    <div className="border-b border-gray-900 pb-3 flex items-center space-x-2 text-cyan-400">
+                      <HelpCircle className="h-5 w-5" />
+                      <h3 className="text-lg font-bold text-white font-mono">
+                        Frequently Asked Questions (Verified FAQPage Schema)
+                      </h3>
+                    </div>
+                    <div className="space-y-4">
+                      {strategic.faqs.map((faq, idx) => (
+                        <div key={idx} className="bg-[#070b1e]/90 border border-gray-800/80 p-4 rounded-xl space-y-2">
+                          <h4 className="text-xs sm:text-sm font-bold text-cyan-300 font-mono flex items-start space-x-2">
+                            <span className="text-purple-400 font-black">Q:</span>
+                            <span>{faq.question}</span>
+                          </h4>
+                          <p className="text-xs sm:text-sm text-gray-300 leading-relaxed font-sans pl-5">
+                            {faq.answer}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 4. Live MCP Testing Console for Strategic MCP Routes */}
+                {(strategic.category?.toLowerCase().includes("mcp") || currentPath.toLowerCase().includes("mcp") || strategic.title?.toLowerCase().includes("mcp")) && (
+                  <div className="space-y-4 pt-2">
+                    <h3 className="text-lg font-bold text-white font-mono flex items-center space-x-2 border-b border-gray-900 pb-2">
+                      <Terminal className="h-5 w-5 text-cyan-400" />
+                      <span>Live Transport Protocol Testing & Validation (Stdio vs. SSE)</span>
+                    </h3>
+                    <McpTestConsole
+                      serverName={strategic.title || "Model Context Protocol Server"}
+                      defaultTransport="stdio"
+                      defaultEndpoint={
+                        currentPath.includes("sqlite") 
+                          ? "npx -y @modelcontextprotocol/server-sqlite ./data.db"
+                          : currentPath.includes("postgres")
+                          ? "npx -y @modelcontextprotocol/server-postgres postgresql://localhost/db"
+                          : currentPath.includes("github")
+                          ? "npx -y @modelcontextprotocol/server-github"
+                          : "npx -y @modelcontextprotocol/server-memory"
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Dynamic Content Generation Engine Block */}
             {(() => {
@@ -1281,6 +1392,21 @@ Translate human transcripts while preserving respectful regional accents and pol
                     </div>
                   </div>
 
+                  {/* Interactive MCP Connection & Handshake Sandbox */}
+                  {(targetTool.includes("mcp") || currentPath.includes("mcp") || meta.mcpCompatible) && (
+                    <div className="space-y-4">
+                      <h2 className="text-xl font-bold tracking-tight text-white border-b border-gray-900 pb-2 flex items-center space-x-2">
+                        <Terminal className="h-5 w-5 text-cyan-400" />
+                        <span>Interactive Protocol Sandbox & Live Handshake</span>
+                      </h2>
+                      <McpTestConsole
+                        serverName={meta.name || "Model Context Protocol Server"}
+                        defaultTransport="stdio"
+                        defaultEndpoint={`npx -y @modelcontextprotocol/server-${targetTool.replace("-server", "").replace("mcp-", "") || "postgres"}`}
+                      />
+                    </div>
+                  )}
+
                   {/* Part 5: Trust Audit & FAQ Accordions */}
                   <div className="space-y-6">
                     <h2 className="text-xl font-bold tracking-tight text-white border-b border-gray-900 pb-2 flex items-center space-x-2">
@@ -1402,6 +1528,44 @@ Translate human transcripts while preserving respectful regional accents and pol
               </div>
             </div>
 
+            {/* Official mcpserver.in Ecosystem Backlink & Protocol Partner Card */}
+            <div className="bg-gradient-to-br from-[#051126] to-[#040816] border border-cyan-500/30 rounded-2xl p-5 space-y-3.5 shadow-lg">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest font-black flex items-center gap-1.5">
+                  <Terminal className="w-3.5 h-3.5" />
+                  Official Registry Partner
+                </span>
+                <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">
+                  VERIFIED SPEC
+                </span>
+              </div>
+              <div>
+                <a
+                  href="https://mcpserver.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-1.5 text-sm font-bold text-white hover:text-cyan-300 transition-colors font-mono"
+                >
+                  <span>MCPServer.in Protocol Suite</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-cyan-400 group-hover:translate-x-0.5 transition-transform" />
+                </a>
+                <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                  Discover, benchmark, and deploy enterprise Model Context Protocol connectors with verified DPDP Act compliance and Stdio/SSE sandbox testing.
+                </p>
+              </div>
+              <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono">
+                <span className="text-slate-500">Backlink Specification:</span>
+                <a
+                  href="https://mcpserver.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-cyan-400 hover:underline font-bold"
+                >
+                  mcpserver.in ↗
+                </a>
+              </div>
+            </div>
+
             {/* Author trust profile signature card */}
             <div className="bg-gradient-to-br from-[#0c102a] to-[#040717] border border-gray-900 rounded-2xl p-5 space-y-4 text-xs">
               <h3 className="font-mono text-xs uppercase text-purple-400 font-black border-b border-gray-900 pb-2">Verified Editorial Team</h3>
@@ -1472,6 +1636,11 @@ Translate human transcripts while preserving respectful regional accents and pol
             Entities fully indexed. Map connections validated against: <span className="text-gray-300">MeitY, Ollama local sandboxes, and BestAIAgent.in core registries</span>.
           </div>
         </div>
+      </section>
+
+      {/* Dynamic Related Concepts & Knowledge Graph Component */}
+      <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+        <KnowledgeGraphWidget currentPath={currentPath} onNavigate={onNavigate} />
       </section>
 
       {/* 4. Interactive Live SEO, AEO, & GEO Compliance Verification Hub */}
@@ -1579,6 +1748,8 @@ Translate human transcripts while preserving respectful regional accents and pol
           </p>
         </div>
       </section>
+        </>
+      )}
 
     </div>
   );

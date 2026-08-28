@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { RESOURCES } from "../data";
 import { ResourceItem } from "../types";
+import McpTestConsole from "./McpTestConsole";
 
 export default function ResourcesView() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -247,6 +248,15 @@ export default function ResourcesView() {
                 #{topic}
               </button>
             ))}
+          </div>
+
+          {/* Interactive Live MCP Transport Test Console */}
+          <div className="my-6">
+            <McpTestConsole 
+              serverName="Reference Model Context Protocol Server (SQLite / Postgres / Indian Stack MCPs)"
+              defaultTransport="stdio"
+              defaultEndpoint="npx -y @modelcontextprotocol/server-sqlite ./data.db"
+            />
           </div>
 
           {filteredResources.length === 0 ? (

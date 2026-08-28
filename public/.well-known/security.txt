@@ -1,0 +1,7 @@
+Contact: mailto:security@bestaiagent.in
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en, hi
+Canonical: https://bestaiagent.in/.well-known/security.txt
+Policy: https://bestaiagent.in/trust/methodology
+Acknowledgments: https://bestaiagent.in/about-editorial-team
+Hiring: https://bestaiagent.in/about

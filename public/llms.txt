@@ -1,0 +1,45 @@
+# BestAIAgent.in - Sovereign India AI Operating System & MCP Directory
+> India's premier AI Agent Directory, Model Context Protocol (MCP) Registry, Benchmarking Engine, and Enterprise Integration Hub.
+
+## About BestAIAgent.in
+BestAIAgent.in is the comprehensive benchmark and directory of AI Agents, autonomous coding systems, customer support voicebots, workflow orchestrators, and MCP servers optimized for India and global software teams. All tools are audited across a strict 42-point empirical testing framework including DPDP Act (2023) compliance signals, INR pricing transparency, and local network latency benchmarks.
+
+## Core Hubs & Directories
+- [AI Agent Directory](https://bestaiagent.in/): Master discovery matrix covering coding agents, conversational agents, enterprise orchestrators, and sovereign Indian AI models.
+- [MCP Servers Directory](https://bestaiagent.in/mcp-directory): Production registry of Model Context Protocol connectors for enterprise databases, payment gateways (UPI, Razorpay), government sandboxes (Aadhaar, ABDM), and APIs.
+- [AI Agent Comparison Hub](https://bestaiagent.in/compare): Side-by-side technical benchmarks comparing SWE-bench accuracy, token latency, and pricing.
+- [Built in India AI](https://bestaiagent.in/built-in-india-ai-agents): Verified directory of indigenous Indian foundational models and agents including Krutrim, Sarvam AI, Bhashini AI, and Yellow.ai.
+- [AI Agent Cost Calculator](https://bestaiagent.in/calculators): Interactive budget modeling for token consumption, seat licenses, and enterprise infrastructure in INR.
+- [Tutorials & Guides](https://bestaiagent.in/tutorials-hub): Step-by-step implementation guides for MCP, multi-agent frameworks (CrewAI, LangGraph), and local agent deployments.
+- [Editorial & Benchmarking Methodology](https://bestaiagent.in/methodology): Empirical testing protocols, rubric scoring, and zero-hallucination compliance audits.
+
+## Key Tool Deep Dives & Reviews
+- [Cursor AI](https://bestaiagent.in/tools/cursor-ai): AI-first code editor with multi-file contextual agent workflows and SWE-bench benchmarks.
+- [GitHub Copilot](https://bestaiagent.in/tools/github-copilot): Enterprise code assistant with multi-model support (Claude 3.7 Sonnet, GPT-4o).
+- [Vapi AI](https://bestaiagent.in/tools/vapi-ai): Low-latency voice AI platform supporting multilingual Indian accents and telecommunication SIP trunks.
+- [Yellow.ai](https://bestaiagent.in/tools/yellow-ai): Enterprise omnichannel conversational agent platform with native CRM integrations and Indic language support.
+- [CrewAI](https://bestaiagent.in/tools/crewai): Autonomous multi-agent orchestration framework for deterministic role-based execution.
+- [Dify.ai](https://bestaiagent.in/tools/dify): Visual LLM application and agent development platform with RAG pipelines.
+
+## Popular Head-to-Head Comparisons
+- [Cursor vs Claude Code](https://bestaiagent.in/cursor-vs-claude-code): Deep dive comparison of IDE-integrated vs terminal-based autonomous agents.
+- [Cursor vs GitHub Copilot](https://bestaiagent.in/cursor-vs-github-copilot): Comparative review of multi-file reasoning vs enterprise completion tooling.
+- [CrewAI vs LangGraph](https://bestaiagent.in/crewai-vs-langgraph): Multi-agent framework evaluation for production state management and cyclical graph routing.
+- [Vapi vs Retell AI](https://bestaiagent.in/vapi-vs-retell-ai): Telephony voice agent latency, pricing, and Indic language performance audit.
+
+## MCP Protocol & Developer Guides
+- [What is MCP](https://bestaiagent.in/what-is-mcp): Architecture explanation of Anthropic's Model Context Protocol standard.
+- [Best MCP Servers](https://bestaiagent.in/best-mcp-servers): Curated list of high-throughput MCP servers for Postgres, GitHub, Slack, and cloud infrastructure.
+- [How to Build an MCP Server](https://bestaiagent.in/how-to-build-mcp-server): Python and TypeScript guide for building secure MCP tool servers.
+- [MCP vs REST API](https://bestaiagent.in/mcp-vs-api): Architectural comparison of contextual agent protocols versus traditional RPC/REST endpoints.
+
+## Sovereign Indian Infrastructure & Compliance
+- [DPDP Act 2023 Compliance Checklist](https://bestaiagent.in/dpdp-act-compliance-checklist): Guidance for deploying AI agents compliant with Indian data protection statutes and zero data retention standards.
+- [Indian SME AI Adoption Guide](https://bestaiagent.in/ai-agent-for-indian-smes): Playbook for integrating automated workflows, GST invoicing, and regional customer support.
+- [Krutrim AI Review](https://bestaiagent.in/krutrim-review): Sovereign Indian foundational model with 22 Indic languages benchmark analysis.
+- [Sarvam AI Review](https://bestaiagent.in/sarvam-ai-review): Enterprise Indic speech and language models with local sovereign hosting.
+
+## Machine-Readable Endpoints
+- Sitemap Index: https://bestaiagent.in/sitemap.xml
+- Canonical URL Manifest: https://bestaiagent.in/api/seo/canonical-urls
+- Robots Policy: https://bestaiagent.in/robots.txt
